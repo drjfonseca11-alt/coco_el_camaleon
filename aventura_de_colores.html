@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 Aventura de Colores - Coco el Camaleón</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+    background: linear-gradient(135deg, #FFE5F1 0%, #E5F1FF 50%, #FFF5E5 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  .pantalla {
+    display: none;
+    min-height: 100vh;
+    padding: 20px;
+    animation: fadeIn 0.5s;
+  }
+  
+  .pantalla.activa { display: block; }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  /* === MENÚ PRINCIPAL === */
+  #menu {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  
+  .titulo-principal {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    color: #FF6B9D;
+    text-shadow: 3px 3px 0 #FFE066, 6px 6px 0 #4ECDC4;
+    margin-bottom: 10px;
+    animation: bounce 2s infinite;
+  }
+  
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  
+  .coco {
+    font-size: 6rem;
+    display: inline-block;
+    animation: wiggle 3s infinite;
+  }
+  
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+  
+  .mensaje-coco {
+    background: white;
+    border-radius: 30px;
+    padding: 20px 30px;
+    margin: 20px auto;
+    max-width: 600px;
+    font-size: 1.4rem;
+    color: #444;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    border: 4px dashed #4ECDC4;
+  }
+  
+  .mapa-juegos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 10px;
+  }
+  
+  .isla {
+    background: white;
+    border-radius: 25px;
+    padding: 30px 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border: 5px solid;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .isla:hover, .isla:active {
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  }
+  
+  .isla-1 { border-color: #FF6B6B; background: linear-gradient(135deg, #fff 70%, #FFE5E5); }
+  .isla-2 { border-color: #4ECDC4; background: linear-gradient(135deg, #fff 70%, #E5FAF8); }
+  .isla-3 { border-color: #FFE066; background: linear-gradient(135deg, #fff 70%, #FFF9E5); }
+  .isla-4 { border-color: #B388FF; background: linear-gradient(135deg, #fff 70%, #F0E5FF); }
+  
+  .isla-icono { font-size: 4rem; margin-bottom: 10px; }
+  .isla-nombre { font-size: 1.3rem; font-weight: bold; color: #444; }
+  
+  /* === BOTONES GENERALES === */
+  .btn {
+    background: #4ECDC4;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 15px 35px;
+    font-size: 1.3rem;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: all 0.2s;
+    margin: 10px;
+    font-weight: bold;
+  }
+  
+  .btn:hover, .btn:active { transform: scale(1.1); }
+  
+  .btn-volver {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #FF6B9D;
+    z-index: 100;
+    padding: 12px 25px;
+    font-size: 1.1rem;
+  }
+  
+  .btn-audio {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: #FFE066;
+    color: #444;
+    z-index: 100;
+    padding: 12px 18px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+  }
+  
+  /* === MÓDULO 1: COLORES PRIMARIOS === */
+  .titulo-modulo {
+    text-align: center;
+    font-size: 2rem;
+    color: #FF6B9D;
+    margin: 20px 0;
+    text-shadow: 2px 2px 0 white;
+  }
+  
+  .botes-pintura {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin: 40px 0;
+  }
+  
+  .bote {
+    width: 150px;
+    height: 180px;
+    border-radius: 20px 20px 30px 30px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 15px;
+  }
+  
+  .bote:hover, .bote:active {
+    transform: translateY(-10px) rotate(-5deg);
+  }
+  
+  .bote-rojo { background: linear-gradient(180deg, #FF6B6B 0%, #C92A2A 100%); }
+  .bote-amarillo { background: linear-gradient(180deg, #FFE066 0%, #F59F00 100%); }
+  .bote-azul { background: linear-gradient(180deg, #4DABF7 0%, #1864AB 100%); }
+  
+  .bote::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    height: 25px;
+    background: inherit;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.5);
+  }
+  
+  .bote-nombre {
+    background: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    color: #444;
+    font-size: 1rem;
+  }
+  
+  .objetos-color {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+    min-height: 100px;
+  }
+  
+  .objeto {
+    font-size: 4rem;
+    animation: aparecer 0.5s;
+  }
+  
+  @keyframes aparecer {
+    from { transform: scale(0) rotate(180deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  
+  /* === MÓDULO 2: MEZCLAS === */
+  .laboratorio {
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .botes-mezcla {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  
+  .bote-arrastrable {
+    width: 100px;
+    height: 120px;
+    border-radius: 15px 15px 25px 25px;
+    cursor: grab;
+    position: relative;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+  
+  .bote-arrastrable:active { cursor: grabbing; transform: scale(1.1); }
+  
+  .caldero {
+    width: 250px;
+    height: 200px;
+    background: radial-gradient(ellipse at top, #888 0%, #333 100%);
+    border-radius: 50% 50% 30% 30%;
+    margin: 30px auto;
+    position: relative;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3), inset 0 -20px 30px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px dashed #FFE066;
+    transition: all 0.3s;
+  }
+  
+  .caldero.activo { 
+    border-color: #4ECDC4; 
+    transform: scale(1.05);
+    box-shadow: 0 20px 40px rgba(78,205,196,0.5), inset 0 -20px 30px rgba(0,0,0,0.5);
+  }
+  
+  .caldero-contenido {
+    width: 80%;
+    height: 60%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: white;
+    font-weight: bold;
+    transition: background 0.5s;
+  }
+  
+  .resultado-mezcla {
+    background: white;
+    border-radius: 25px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 500px;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    min-height: 80px;
+  }
+  
+  /* === MÓDULO 3: TARJETAS DE MEMORIA === */
+  .tablero-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+  
+  .tarjeta {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #FF6B9D, #B388FF);
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: white;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    transition: transform 0.4s;
+    transform-style: preserve-3d;
+    position: relative;
+  }
+  
+  .tarjeta.volteada {
+    transform: rotateY(180deg);
+  }
+  
+  .tarjeta-frente, .tarjeta-reverso {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+  }
+  
+  .tarjeta-frente {
+    background: linear-gradient(135deg, #FF6B9D, #B388FF);
+    font-size: 2.5rem;
+  }
+  
+  .tarjeta-reverso {
+    background: white;
+    transform: rotateY(180deg);
+    font-size: 3rem;
+    border: 3px solid;
+  }
+  
+  .tarjeta.acertada { animation: celebrar 0.6s; }
+  
+  @keyframes celebrar {
+    0%, 100% { transform: rotateY(180deg) scale(1); }
+    50% { transform: rotateY(180deg) scale(1.2); }
+  }
+  
+  .marcador {
+    text-align: center;
+    font-size: 1.3rem;
+    color: #444;
+    background: white;
+    padding: 10px 25px;
+    border-radius: 20px;
+    display: inline-block;
+    margin: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  
+  /* === MÓDULO 4: PREGUNTAS Y RESPUESTAS === */
+  .pregunta-area {
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .pregunta-texto {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    font-size: 1.6rem;
+    color: #444;
+    max-width: 600px;
+    margin: 20px auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    border: 4px solid #FFE066;
+  }
+  
+  .objeto-pregunta {
+    font-size: 6rem;
+    margin: 20px 0;
+    animation: aparecer 0.5s;
+  }
+  
+  .opciones {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  
+  .opcion-color {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 5px solid white;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+  }
+  
+  .opcion-color:hover, .opcion-color:active {
+    transform: scale(1.15);
+  }
+  
+  .opcion-color.correcta {
+    animation: correcta 1s;
+    border-color: #FFD700;
+  }
+  
+  .opcion-color.incorrecta {
+    animation: incorrecta 0.5s;
+  }
+  
+  @keyframes correcta {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.3) rotate(-10deg); }
+    50% { transform: scale(1.3) rotate(10deg); }
+    75% { transform: scale(1.3) rotate(-10deg); }
+  }
+  
+  @keyframes incorrecta {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-15px); }
+    75% { transform: translateX(15px); }
+  }
+  
+  /* === ESTRELLAS Y CELEBRACIÓN === */
+  .estrellas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 200;
+  }
+  
+  .estrella-flotante {
+    position: absolute;
+    font-size: 3rem;
+    animation: subir 2s ease-out forwards;
+  }
+  
+  @keyframes subir {
+    0% { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(-300px) rotate(720deg); opacity: 0; }
+  }
+  
+  .feedback {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    padding: 30px 50px;
+    border-radius: 30px;
+    font-size: 2.5rem;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    z-index: 300;
+    border: 5px solid #FFD700;
+    text-align: center;
+  }
+  
+  .feedback.mostrar {
+    animation: aparecerFeedback 1.5s;
+  }
+  
+  @keyframes aparecerFeedback {
+    0% { transform: translate(-50%, -50%) scale(0); }
+    20%, 80% { transform: translate(-50%, -50%) scale(1); }
+    100% { transform: translate(-50%, -50%) scale(0); }
+  }
+  
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .tablero-tarjetas { grid-template-columns: repeat(3, 1fr); }
+    .bote { width: 110px; height: 140px; }
+    .opcion-color { width: 80px; height: 80px; }
+    .objeto-pregunta { font-size: 5rem; }
+    .titulo-principal { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ MENÚ PRINCIPAL ============ -->
+<div id="menu" class="pantalla activa">
+  <h1 class="titulo-principal">🎨 ¡Aventura de Colores! 🌈</h1>
+  <div class="coco">🦎</div>
+  <div class="mensaje-coco">
+    ¡Hola! Soy <strong>Coco</strong> el camaleón. ¡Vamos a aprender sobre los colores juntos! Elige una aventura 👇
+  </div>
+  
+  <div class="mapa-juegos">
+    <div class="isla isla-1" onclick="irA('modulo1')">
+      <div class="isla-icono">🎨</div>
+      <div class="isla-nombre">Colores Primarios</div>
+    </div>
+    <div class="isla isla-2" onclick="irA('modulo2')">
+      <div class="isla-icono">🧪</div>
+      <div class="isla-nombre">Laboratorio de Mezclas</div>
+    </div>
+    <div class="isla isla-3" onclick="irA('modulo3')">
+      <div class="isla-icono">🎴</div>
+      <div class="isla-nombre">Tarjetas de Memoria</div>
+    </div>
+    <div class="isla isla-4" onclick="irA('modulo4')">
+      <div class="isla-icono">❓</div>
+      <div class="isla-nombre">Preguntas Divertidas</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MÓDULO 1: COLORES PRIMARIOS ============ -->
+<div id="modulo1" class="pantalla">
+  <button class="btn btn-volver" onclick="irA('menu')">⬅ Volver</button>
+  <button class="btn btn-audio" onclick="hablar('Toca un bote de pintura para conocer su color')">🔊</button>
+  
+  <h2 class="titulo-modulo">🎨 Conoce los Colores Primarios</h2>
+  <div class="mensaje-coco" style="font-size: 1.2rem;">
+    ¡Toca cada bote de pintura para descubrir su color! 👆
+  </div>
+  
+  <div class="botes-pintura">
+    <div class="bote bote-rojo" onclick="mostrarColor('rojo')">
+      <div class="bote-nombre">Rojo</div>
+    </div>
+    <div class="bote bote-amarillo" onclick="mostrarColor('amarillo')">
+      <div class="bote-nombre">Amarillo</div>
+    </div>
+    <div class="bote bote-azul" onclick="mostrarColor('azul')">
+      <div class="bote-nombre">Azul</div>
+    </div>
+  </div>
+  
+  <div class="objetos-color" id="objetos-mostrar"></div>
+</div>
+
+<!-- ============ MÓDULO 2: MEZCLAS ============ -->
+<div id="modulo2" class="pantalla">
+  <button class="btn btn-volver" onclick="irA('menu')">⬅ Volver</button>
+  <button class="btn btn-audio" onclick="hablar('Toca dos colores diferentes para mezclarlos en el caldero')">🔊</button>
+  
+  <h2 class="titulo-modulo">🧪 Laboratorio de Mezclas</h2>
+  <div class="mensaje-coco" style="font-size: 1.1rem;">
+    ¡Toca dos colores para ver qué pasa en el caldero mágico! ✨
+  </div>
+  
+  <div class="laboratorio">
+    <div class="botes-mezcla">
+      <div class="bote-arrastrable bote-rojo" onclick="agregarColor('rojo')"></div>
+      <div class="bote-arrastrable bote-amarillo" onclick="agregarColor('amarillo')"></div>
+      <div class="bote-arrastrable bote-azul" onclick="agregarColor('azul')"></div>
+    </div>
+    
+    <div class="caldero" id="caldero">
+      <div class="caldero-contenido" id="caldero-contenido">?</div>
+    </div>
+    
+    <div class="resultado-mezcla" id="resultado-mezcla">
+      ¡Elige dos colores para mezclar! 🎨 + 🎨 = ?
+    </div>
+    
+    <button class="btn" onclick="limpiarCaldero()">🧹 Limpiar Caldero</button>
+  </div>
+</div>
+
+<!-- ============ MÓDULO 3: TARJETAS DE MEMORIA ============ -->
+<div id="modulo3" class="pantalla">
+  <button class="btn btn-volver" onclick="irA('menu')">⬅ Volver</button>
+  <button class="btn btn-audio" onclick="hablar('Encuentra las parejas de colores iguales')">🔊</button>
+  
+  <h2 class="titulo-modulo">🎴 Encuentra las Parejas</h2>
+  <div style="text-align: center;">
+    <div class="marcador">⭐ Parejas: <span id="parejas-encontradas">0</span>/6</div>
+    <div class="marcador">👆 Intentos: <span id="intentos">0</span></div>
+  </div>
+  
+  <div class="tablero-tarjetas" id="tablero-tarjetas"></div>
+  
+  <div style="text-align: center;">
+    <button class="btn" onclick="iniciarMemoria()">🔄 Reiniciar Juego</button>
+  </div>
+</div>
+
+<!-- ============ MÓDULO 4: PREGUNTAS Y RESPUESTAS ============ -->
+<div id="modulo4" class="pantalla">
+  <button class="btn btn-volver" onclick="irA('menu')">⬅ Volver</button>
+  <button class="btn btn-audio" onclick="repetirPregunta()">🔊</button>
+  
+  <h2 class="titulo-modulo">❓ Preguntas Divertidas</h2>
+  <div style="text-align: center;">
+    <div class="marcador">⭐ Aciertos: <span id="aciertos">0</span></div>
+    <div class="marcador">📝 Pregunta: <span id="num-pregunta">1</span>/10</div>
+  </div>
+  
+  <div class="pregunta-area">
+    <div class="pregunta-texto" id="pregunta-texto">Cargando pregunta...</div>
+    <div class="objeto-pregunta" id="objeto-pregunta">🍎</div>
+    <div class="opciones" id="opciones-respuesta"></div>
+  </div>
+</div>
+
+<div class="estrellas" id="estrellas"></div>
+<div class="feedback" id="feedback"></div>
+
+<script>
+// ============ CONTROL DE PANTALLAS ============
+function irA(pantalla) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  document.getElementById(pantalla).classList.add('activa');
+  
+  // Inicializar módulos al entrar
+  if (pantalla === 'modulo3') iniciarMemoria();
+  if (pantalla === 'modulo4') siguientePregunta();
+  if (pantalla === 'modulo2') limpiarCaldero();
+  if (pantalla === 'modulo1') document.getElementById('objetos-mostrar').innerHTML = '';
+}
+
+// ============ AUDIO (Web Speech API) ============
+function hablar(texto) {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    utter.lang = 'es-ES';
+    utter.rate = 0.9;
+    utter.pitch = 1.2;
+    speechSynthesis.speak(utter);
+  }
+}
+
+// ============ FEEDBACK Y ESTRELLAS ============
+function mostrarFeedback(mensaje) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = mensaje;
+  fb.classList.remove('mostrar');
+  void fb.offsetWidth;
+  fb.classList.add('mostrar');
+}
+
+function lanzarEstrellas() {
+  const cont = document.getElementById('estrellas');
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => {
+      const e = document.createElement('div');
+      e.className = 'estrella-flotante';
+      e.textContent = ['⭐', '🌟', '✨', '💫'][Math.floor(Math.random()*4)];
+      e.style.left = Math.random() * 100 + '%';
+      e.style.top = Math.random() * 80 + 10 + '%';
+      cont.appendChild(e);
+      setTimeout(() => e.remove(), 2000);
+    }, i * 100);
+  }
+}
+
+// ============ MÓDULO 1: COLORES PRIMARIOS ============
+const objetosColor = {
+  rojo: ['🍎', '🍓', '🌹', '🍅', '❤️'],
+  amarillo: ['🌻', '🍌', '☀️', '⭐', '🧀'],
+  azul: ['🐳', '🌊', '🫐', '💎', '🦋']
+};
+
+function mostrarColor(color) {
+  hablar(`Este es el color ${color}`);
+  const cont = document.getElementById('objetos-mostrar');
+  cont.innerHTML = '';
+  objetosColor[color].forEach((obj, i) => {
+    setTimeout(() => {
+      const span = document.createElement('span');
+      span.className = 'objeto';
+      span.textContent = obj;
+      cont.appendChild(span);
+    }, i * 150);
+  });
+  lanzarEstrellas();
+}
+
+// ============ MÓDULO 2: MEZCLAS ============
+const mezclas = {
+  'rojo+amarillo': { color: '#FF8C42', nombre: 'NARANJA', emoji: '🍊', mensaje: '¡Rojo + Amarillo = NARANJA!' },
+  'amarillo+rojo': { color: '#FF8C42', nombre: 'NARANJA', emoji: '🍊', mensaje: '¡Rojo + Amarillo = NARANJA!' },
+  'azul+amarillo': { color: '#51CF66', nombre: 'VERDE', emoji: '🌿', mensaje: '¡Azul + Amarillo = VERDE!' },
+  'amarillo+azul': { color: '#51CF66', nombre: 'VERDE', emoji: '🌿', mensaje: '¡Azul + Amarillo = VERDE!' },
+  'rojo+azul': { color: '#9C27B0', nombre: 'MORADO', emoji: '🍇', mensaje: '¡Rojo + Azul = MORADO!' },
+  'azul+rojo': { color: '#9C27B0', nombre: 'MORADO', emoji: '🍇', mensaje: '¡Rojo + Azul = MORADO!' }
+};
+
+let coloresMezcla = [];
+
+function agregarColor(color) {
+  if (coloresMezcla.length >= 2) return;
+  coloresMezcla.push(color);
+  document.getElementById('caldero').classList.add('activo');
+  
+  if (coloresMezcla.length === 2) {
+    setTimeout(() => realizarMezcla(), 400);
+  } else {
+    document.getElementById('resultado-mezcla').innerHTML = 
+      `Agregaste <strong style="color:${getColorHex(color)}">${color.toUpperCase()}</strong>... ¡Elige otro color!`;
+    hablar(`Agregaste ${color}`);
+  }
+}
+
+function getColorHex(c) {
+  return { rojo: '#FF6B6B', amarillo: '#F59F00', azul: '#1864AB' }[c];
+}
+
+function realizarMezcla() {
+  const clave = coloresMezcla.join('+');
+  if (coloresMezcla[0] === coloresMezcla[1]) {
+    document.getElementById('resultado-mezcla').innerHTML = 
+      `¡Elige dos colores <strong>diferentes</strong>! 😊`;
+    hablar('Elige dos colores diferentes');
+    coloresMezcla = [];
+    return;
+  }
+  
+  const mezcla = mezclas[clave];
+  const contenido = document.getElementById('caldero-contenido');
+  contenido.style.background = mezcla.color;
+  contenido.textContent = mezcla.emoji;
+  
+  document.getElementById('resultado-mezcla').innerHTML = 
+    `<strong style="color:${mezcla.color}">${mezcla.mensaje}</strong> ${mezcla.emoji}`;
+  
+  hablar(mezcla.mensaje);
+  lanzarEstrellas();
+  mostrarFeedback('🎉 ¡Genial! ' + mezcla.emoji);
+}
+
+function limpiarCaldero() {
+  coloresMezcla = [];
+  const contenido = document.getElementById('caldero-contenido');
+  contenido.style.background = 'rgba(255,255,255,0.2)';
+  contenido.textContent = '?';
+  document.getElementById('caldero').classList.remove('activo');
+  document.getElementById('resultado-mezcla').innerHTML = 
+    '¡Elige dos colores para mezclar! 🎨 + 🎨 = ?';
+}
+
+// ============ MÓDULO 3: TARJETAS DE MEMORIA ============
+const coloresTarjetas = [
+  { color: '#FF6B6B', emoji: '🔴' },
+  { color: '#FFE066', emoji: '🟡' },
+  { color: '#4DABF7', emoji: '🔵' },
+  { color: '#51CF66', emoji: '🟢' },
+  { color: '#FF8C42', emoji: '🟠' },
+  { color: '#B388FF', emoji: '🟣' }
+];
+
+let tarjetaVolteada = null;
+let bloqueado = false;
+let parejas = 0;
+let intentos = 0;
+
+function iniciarMemoria() {
+  parejas = 0;
+  intentos = 0;
+  tarjetaVolteada = null;
+  bloqueado = false;
+  document.getElementById('parejas-encontradas').textContent = '0';
+  document.getElementById('intentos').textContent = '0';
+  
+  const cartas = [...coloresTarjetas, ...coloresTarjetas];
+  cartas.sort(() => Math.random() - 0.5);
+  
+  const tablero = document.getElementById('tablero-tarjetas');
+  tablero.innerHTML = '';
+  
+  cartas.forEach((carta, i) => {
+    const div = document.createElement('div');
+    div.className = 'tarjeta';
+    div.dataset.color = carta.color;
+    div.dataset.indice = i;
+    div.innerHTML = `
+      <div class="tarjeta-frente">❓</div>
+      <div class="tarjeta-reverso" style="border-color:${carta.color}; background:${carta.color}">
+        ${carta.emoji}
+      </div>
+    `;
+    div.onclick = () => voltearTarjeta(div);
+    tablero.appendChild(div);
+  });
+}
+
+function voltearTarjeta(t) {
+  if (bloqueado || t.classList.contains('volteada') || t.classList.contains('acertada')) return;
+  
+  t.classList.add('volteada');
+  
+  if (!tarjetaVolteada) {
+    tarjetaVolteada = t;
+  } else {
+    bloqueado = true;
+    intentos++;
+    document.getElementById('intentos').textContent = intentos;
+    
+    if (tarjetaVolteada.dataset.color === t.dataset.color) {
+      setTimeout(() => {
+        tarjetaVolteada.classList.add('acertada');
+        t.classList.add('acertada');
+        parejas++;
+        document.getElementById('parejas-encontradas').textContent = parejas;
+        lanzarEstrellas();
+        hablar('¡Muy bien!');
+        tarjetaVolteada = null;
+        bloqueado = false;
+        
+        if (parejas === 6) {
+          setTimeout(() => {
+            mostrarFeedback('🏆 ¡Ganaste! 🎉');
+            hablar('¡Felicidades! Ganaste el juego');
+            lanzarEstrellas();
+          }, 500);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        tarjetaVolteada.classList.remove('volteada');
+        t.classList.remove('volteada');
+        tarjetaVolteada = null;
+        bloqueado = false;
+      }, 1200);
+    }
+  }
+}
+
+// ============ MÓDULO 4: PREGUNTAS Y RESPUESTAS ============
+const preguntas = [
+  { texto: '¿De qué color es la manzana?', objeto: '🍎', correcta: '#FF6B6B', opciones: ['#FF6B6B', '#4DABF7', '#FFE066'] },
+  { texto: '¿De qué color es el plátano?', objeto: '🍌', correcta: '#FFE066', opciones: ['#51CF66', '#FFE066', '#9C27B0'] },
+  { texto: '¿De qué color es el cielo?', objeto: '☁️', correcta: '#4DABF7', opciones: ['#FF6B6B', '#FFE066', '#4DABF7'] },
+  { texto: '¿De qué color es el pasto?', objeto: '🌱', correcta: '#51CF66', opciones: ['#51CF66', '#FF8C42', '#4DABF7'] },
+  { texto: '¿De qué color es la naranja?', objeto: '🍊', correcta: '#FF8C42', opciones: ['#FF8C42', '#9C27B0', '#FFE066'] },
+  { texto: '¿De qué color es la uva morada?', objeto: '🍇', correcta: '#9C27B0', opciones: ['#9C27B0', '#51CF66', '#FF6B6B'] },
+  { texto: '¿De qué color es el sol?', objeto: '☀️', correcta: '#FFE066', opciones: ['#4DABF7', '#FFE066', '#FF6B6B'] },
+  { texto: '¿De qué color es la fresa?', objeto: '🍓', correcta: '#FF6B6B', opciones: ['#FF6B6B', '#FFE066', '#51CF66'] },
+  { texto: '¿De qué color es el océano?', objeto: '🌊', correcta: '#4DABF7', opciones: ['#9C27B0', '#FF8C42', '#4DABF7'] },
+  { texto: '¿De qué color es la rana?', objeto: '🐸', correcta: '#51CF66', opciones: ['#51CF66', '#FFE066', '#FF6B6B'] }
+];
+
+let preguntaActual = 0;
+let aciertos = 0;
+let preguntasMezcladas = [];
+
+function siguientePregunta() {
+  if (preguntaActual === 0) {
+    preguntasMezcladas = [...preguntas].sort(() => Math.random() - 0.5);
+    aciertos = 0;
+  }
+  
+  if (preguntaActual >= preguntasMezcladas.length) {
+    mostrarFeedback(`🏆 ¡Terminaste! Acertaste ${aciertos}/10 🎉`);
+    hablar(`Felicidades, acertaste ${aciertos} de 10 preguntas`);
+    lanzarEstrellas();
+    setTimeout(() => {
+      preguntaActual = 0;
+      siguientePregunta();
+    }, 3000);
+    return;
+  }
+  
+  const p = preguntasMezcladas[preguntaActual];
+  document.getElementById('pregunta-texto').textContent = p.texto;
+  document.getElementById('objeto-pregunta').textContent = p.objeto;
+  document.getElementById('num-pregunta').textContent = preguntaActual + 1;
+  document.getElementById('aciertos').textContent = aciertos;
+  
+  const cont = document.getElementById('opciones-respuesta');
+  cont.innerHTML = '';
+  
+  const opcionesMezcladas = [...p.opciones].sort(() => Math.random() - 0.5);
+  opcionesMezcladas.forEach(color => {
+    const btn = document.createElement('div');
+    btn.className = 'opcion-color';
+    btn.style.background = color;
+    btn.onclick = () => responder(btn, color, p.correcta);
+    cont.appendChild(btn);
+  });
+  
+  setTimeout(() => hablar(p.texto), 300);
+}
+
+function repetirPregunta() {
+  if (preguntasMezcladas[preguntaActual]) {
+    hablar(preguntasMezcladas[preguntaActual].texto);
+  }
+}
+
+function responder(btn, color, correcta) {
+  // Desactivar todos los botones
+  document.querySelectorAll('.opcion-color').forEach(o => o.onclick = null);
+  
+  if (color === correcta) {
+    btn.classList.add('correcta');
+    aciertos++;
+    lanzarEstrellas();
+    mostrarFeedback('🎉 ¡Muy bien!');
+    hablar('¡Muy bien!');
+    setTimeout(() => {
+      preguntaActual++;
+      siguientePregunta();
+    }, 1800);
+  } else {
+    btn.classList.add('incorrecta');
+    hablar('Intenta de nuevo');
+    mostrarFeedback('🤔 ¡Inténtalo otra vez!');
+    setTimeout(() => {
+      btn.classList.remove('incorrecta');
+      // Reactivar opciones
+      document.querySelectorAll('.opcion-color').forEach(o => {
+        const c = o.style.background;
+        o.onclick = () => responder(o, rgbToHex(c), correcta);
+      });
+    }, 1500);
+  }
+}
+
+function rgbToHex(rgb) {
+  // Convertir rgb(r, g, b) a hex para comparar
+  const m = rgb.match(/\d+/g);
+  if (!m) return rgb;
+  return '#' + m.slice(0,3).map(x => parseInt(x).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+
+// Comparación case-insensitive de colores
+function compararColor(c1, c2) {
+  return c1.toLowerCase() === c2.toLowerCase();
+}
+
+// Saludo inicial
+window.addEventListener('load', () => {
+  setTimeout(() => hablar('¡Hola! Soy Coco. Vamos a aprender los colores'), 500);
+});
+</script>
+</body>
+</html>
